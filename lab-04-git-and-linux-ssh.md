@@ -1013,64 +1013,6 @@ chmod g-w file   # Remove write for group
 chmod o-r file   # Remove read for others
 ```
 
-## Topics for Further Research
-
-### 1. Git Branching Strategies
-
-**Question**: What are common Git branching strategies for team collaboration?
-
-**Research Results**:
-Git branching strategies organize development workflow and enable parallel work. Common strategies include:
-
-**Git Flow**: Uses multiple long-lived branches (main, develop) with feature branches merging to develop. Release branches prepare for production, hotfix branches address urgent issues. Pros: Clear structure, suited for scheduled releases. Cons: Complex, many branches to manage.
-
-**GitHub Flow**: Simpler model with only main branch and feature branches. Feature branches merge directly to main after review. Continuous deployment friendly. Pros: Simple, fast deployment. Cons: Less structure, requires discipline.
-
-**Trunk-Based Development**: Developers commit directly to main (trunk) or use very short-lived branches. Requires feature flags for incomplete features. Pros: Simplest, fastest integration. Cons: Requires automated testing, feature flags.
-
-**GitLab Flow**: Hybrid approach with environment branches (main, staging, production). Combines benefits of Git Flow and GitHub Flow. Pros: Matches environment workflow, clear deployment path. Cons: More complex than GitHub Flow.
-
-For small teams and learning, GitHub Flow is recommended. For enterprise with scheduled releases, Git Flow provides needed structure. The key is consistency within a team.
-
-### 2. SSH Key Types and Security
-
-**Question**: What are the differences between RSA, DSA, ECDSA, and Ed25519 SSH keys?
-
-**Research Results**:
-SSH supports multiple key types with different security characteristics:
-
-**RSA**: Oldest, most compatible. Uses integer factorization for security. Minimum 2048-bit (4096-bit recommended). Pros: Universal compatibility, well-tested. Cons: Requires large key sizes, slower than modern alternatives. Still widely used and secure at 4096-bit.
-
-**DSA**: Digital Signature Algorithm, deprecated. Limited to 1024-bit, considered insecure. OpenSSH 7.0+ disables by default. Should never be used for new keys.
-
-**ECDSA**: Elliptic Curve DSA, smaller keys than RSA with equivalent security. 256-bit ECDSA ≈ 3072-bit RSA security. Pros: Faster, smaller keys. Cons: NSA involvement in curve selection raises concerns, less compatible than RSA.
-
-**Ed25519**: Modern, based on Curve25519 elliptic curve. Fixed 256-bit key size. Pros: Fastest, most secure, immune to timing attacks, simple implementation. Cons: Requires OpenSSH 6.5+ (2014), not supported on very old systems.
-
-**Recommendation**: Use Ed25519 for new keys (most systems support it now). Fall back to RSA 4096-bit for legacy system compatibility. Avoid DSA completely, be cautious with ECDSA.
-
-### 3. Git Merge vs Rebase
-
-**Question**: What's the difference between git merge and git rebase, and when should each be used?
-
-**Research Results**:
-Merge and rebase are two approaches to integrating changes from one branch to another, with different implications:
-
-**Git Merge**: Creates a new "merge commit" combining two branches. Preserves complete history showing when branches converged. Non-destructive operation, doesn't change existing commits. Results in branching history with merge commits.
-
-Example: `git merge feature-branch` creates merge commit on current branch.
-
-Pros: Safe, preserves complete history, clear branch points. Cons: History can become cluttered with merge commits, harder to follow linear progression.
-
-**Git Rebase**: Moves entire branch to new base commit, rewriting history. Replays commits on top of target branch, creating new commit hashes. Creates linear history without merge commits.
-
-Example: `git rebase main` replays current branch commits on top of main.
-
-Pros: Clean linear history, easier to follow progression, no merge commits. Cons: Rewrites history (dangerous if branch is shared), can complicate debugging, conflicts require resolution for each commit.
-
-**Golden Rule**: Never rebase public/shared branches. Only rebase local feature branches before pushing.
-
-**Best Practices**: Use rebase for cleaning local work before sharing. Use merge for integrating shared branches. For pull requests, merge preserves contributor history. For local feature work, rebase keeps history clean. Interactive rebase (`git rebase -i`) allows squashing, reordering, editing commits before sharing.
 
 ## Key Learnings
 
@@ -1230,21 +1172,3 @@ web01 → docker01 (using private key on web01,
                   public key in docker01:/home/testuser/.ssh/authorized_keys)
 ```
 
-## Conclusion
-
-This lab successfully demonstrated version control using Git across multiple platforms and automated SSH security hardening through bash scripting. Key achievements include implementing distributed version control workflows (clone, add, commit, push, pull) across Linux and Windows systems, understanding Git's role in configuration management and collaboration, implementing SSH key-based authentication to eliminate password vulnerabilities, and creating automated bash scripts to provision secure users with proper permissions and key authentication.
-
-The lab highlighted important differences between Linux distributions (Ubuntu vs RHEL-based) and platforms (Linux vs Windows) while maintaining consistent Git workflows. The combination of version control and automated security provisioning demonstrates infrastructure-as-code principles, where system configurations and scripts are versioned, tested, and deployed systematically.
-
-SSH key-based authentication proved to be significantly more secure than password authentication, immune to brute-force attacks while providing seamless user experience. The automated script ensures consistent security posture across multiple systems by eliminating manual configuration errors. These skills form the foundation for DevOps practices, continuous deployment pipelines, and secure infrastructure management.
-
-## Next Steps
-
-- Implement Git hooks for automated testing before commits
-- Create additional automation scripts for common administrative tasks
-- Explore Git branching strategies for collaborative development
-- Implement SSH certificate-based authentication for larger environments
-- Set up automated backup of Git repositories
-- Explore Infrastructure as Code tools (Ansible, Terraform) that build on Git
-- Implement SSH bastion host (jump box) architecture
-- Create comprehensive .gitignore files for different project types
