@@ -201,58 +201,7 @@ Remove-ADOrganizationalUnit -Identity "OU=Test OU,DC=[firstname],DC=local" -Recu
 - Requires explicit action to remove protection
 - Important safety mechanism in production environments
 
-### Complete PowerShell Script (Optional)
 
-**Create manage-ous.ps1 script:**
-```powershell
-# manage-ous.ps1
-# Author: [Your Name]
-# Purpose: Manage OUs for Software Deploy lab
-
-# Define domain DN
-$DomainDN = (Get-ADDomain).DistinguishedName
-
-# Create Software Deploy OU
-Write-Host "Creating Software Deploy OU..." -ForegroundColor Green
-New-ADOrganizationalUnit -Name "Software Deploy" -Path $DomainDN -ProtectedFromAccidentalDeletion $true
-
-# Get objects to move
-$Computer = Get-ADComputer -Identity "wks01-$env:USERNAME"
-$User = Get-ADUser -Identity "$env:USERNAME"
-
-# Move computer to Software Deploy
-Write-Host "Moving $($Computer.Name) to Software Deploy..." -ForegroundColor Green
-Move-ADObject -Identity $Computer.DistinguishedName -TargetPath "OU=Software Deploy,$DomainDN"
-
-# Move user to Software Deploy
-Write-Host "Moving $($User.Name) to Software Deploy..." -ForegroundColor Green
-Move-ADObject -Identity $User.DistinguishedName -TargetPath "OU=Software Deploy,$DomainDN"
-
-# Delete Test OU (if exists)
-$TestOU = Get-ADOrganizationalUnit -Filter 'Name -eq "Test OU"' -ErrorAction SilentlyContinue
-if ($TestOU) {
-    Write-Host "Removing protection from Test OU..." -ForegroundColor Yellow
-    Set-ADOrganizationalUnit -Identity $TestOU.DistinguishedName -ProtectedFromAccidentalDeletion $false
-    
-    Write-Host "Deleting Test OU..." -ForegroundColor Yellow
-    Remove-ADOrganizationalUnit -Identity $TestOU.DistinguishedName -Confirm:$false
-}
-
-# Verify final state
-Write-Host "`nFinal OU Structure:" -ForegroundColor Cyan
-Get-ADOrganizationalUnit -Filter * | Select-Object Name | Format-Table -AutoSize
-
-Write-Host "`nObjects in Software Deploy OU:" -ForegroundColor Cyan
-Get-ADObject -Filter * -SearchBase "OU=Software Deploy,$DomainDN" | Select-Object Name, ObjectClass | Format-Table -AutoSize
-
-Write-Host "`nScript completed successfully!" -ForegroundColor Green
-```
-
-**Execute Script:**
-```powershell
-# Run script on ad01
-.\manage-ous.ps1
-```
 
 ## Part 2: Software Deployment via GPO
 
